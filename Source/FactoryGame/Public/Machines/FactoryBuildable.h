@@ -1,0 +1,48 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Conveyors/ConveyorItem.h"
+#include "GameFramework/Actor.h"
+#include "Ports/InputPort.h"
+#include "Ports/OutputPort.h"
+#include "FactoryBuildable.generated.h"
+
+class UFactoryPortComponent;
+
+UCLASS(Abstract)
+class AFactoryBuildable : public AActor
+{
+	GENERATED_BODY()
+	
+public:	
+	// Sets default values for this actor's properties
+	AFactoryBuildable();
+
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UStaticMeshComponent> Mesh;
+	
+protected:
+	virtual void OnConstruction(const FTransform& Transform) override;
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
+
+	virtual bool HandelTryReceive(FConveyorItem Item);
+	virtual bool ImportItem(FConveyorItem Item);
+
+	UPROPERTY(BlueprintReadOnly)
+	TArray<TObjectPtr<UInputPort>> InputPorts;
+
+	UPROPERTY(BlueprintReadOnly)
+	TArray<TObjectPtr<UOutputPort>> OutputPorts;
+
+public:	
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
+
+private:
+	void CollectPorts();
+
+
+};

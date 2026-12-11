@@ -1,0 +1,40 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Machines/FactoryBuildable.h"
+#include "BuildableConveyor.generated.h"
+
+/**
+ * 
+ */
+UCLASS()
+class FACTORYGAME_API ABuildableConveyor : public AFactoryBuildable
+{
+	GENERATED_BODY()
+	
+public:
+	virtual void BeginPlay() override;
+
+	virtual void Tick(float DeltaSeconds) override;
+
+	virtual bool ImportItem(FConveyorItem Item) override;
+
+	float GetEntranceClearance() const;
+
+protected:
+	UPROPERTY(EditDefaultsOnly)
+	float ConveyorSpeed = 5.f;
+
+	UPROPERTY(EditDefaultsOnly)
+	float MinSpacing = 30.f;
+
+	UPROPERTY(EditAnywhere)
+	bool bDebugSpawnItems;
+private:
+	TArray<FConveyorItem> Items;
+
+	float ConveyorLength;
+	void MoveItems(float DeltaSeconds);
+};
