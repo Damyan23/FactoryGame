@@ -18,8 +18,9 @@ class FACTORYGAME_API UResourcePort : public UFactoryPortComponent
 public:
 	virtual bool CanConnectTo(const UFactoryPortComponent* Other) const override;
 
-	UPROPERTY() 
+	UPROPERTY(VisibleAnywhere) 
 	TObjectPtr<UResourceAsset> ResourceItem;
 
+	UPROPERTY(VisibleAnywhere)
 	int32 Purity = 1;
 };

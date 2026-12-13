@@ -12,8 +12,6 @@ AResourceNode::AResourceNode()
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>("Mesh");
 
 	ResourcePort = CreateDefaultSubobject<UResourcePort>("ResourcePort");
-	ResourcePort->ResourceItem = this->ResourceItem;
-	ResourcePort->Purity = this->Purity;
 
 	ResourcePort->SetupAttachment(Mesh);
 }
@@ -22,6 +20,9 @@ AResourceNode::AResourceNode()
 void AResourceNode::BeginPlay()
 {
 	Super::BeginPlay();
+
+	ResourcePort->ResourceItem = this->ResourceItem;
+	ResourcePort->Purity = this->Purity;
 }
 
 // Called every frame

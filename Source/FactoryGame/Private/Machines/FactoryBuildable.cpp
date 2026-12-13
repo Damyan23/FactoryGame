@@ -19,6 +19,11 @@ bool AFactoryBuildable::ImportItem(FConveyorItem Item)
 	return false;
 }
 
+bool AFactoryBuildable::OutputItem(FConveyorItem Item)
+{
+	return false;
+}
+
 void AFactoryBuildable::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);

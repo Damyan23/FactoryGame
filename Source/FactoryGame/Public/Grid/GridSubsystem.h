@@ -20,7 +20,6 @@ class FACTORYGAME_API UGridSubsystem : public UWorldSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	FIntPoint WorldToCell(const FVector& WorldPosition) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure)

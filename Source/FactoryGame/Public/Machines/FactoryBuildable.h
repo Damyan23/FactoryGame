@@ -30,6 +30,7 @@ protected:
 
 	virtual bool HandelTryReceive(FConveyorItem Item);
 	virtual bool ImportItem(FConveyorItem Item);
+	virtual bool OutputItem(FConveyorItem Item);
 
 	UPROPERTY(BlueprintReadOnly)
 	TArray<TObjectPtr<UInputPort>> InputPorts;
