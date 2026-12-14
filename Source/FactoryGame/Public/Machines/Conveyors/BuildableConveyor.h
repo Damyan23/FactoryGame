@@ -19,7 +19,9 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
-	virtual bool ImportItem(FConveyorItem Item) override;
+	bool HasRoomAtStart();
+
+	virtual bool TryImportItem(const FConveyorItem& Item) override;
 
 	float GetEntranceClearance() const;
 

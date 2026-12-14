@@ -11,15 +11,20 @@ bool UInputPort::CanConnectTo(const UFactoryPortComponent* Other) const
 	return Other && Other->IsA<UOutputPort>();
 }
 
-bool UInputPort::TryImportItem(FConveyorItem Item) const
+void UInputPort::BeginPlay()
 {
-	UE_LOG(LogTemp, Warning, TEXT("Goes into try import item"));
+	Super::BeginPlay();
+}
 
-	if (!OnTryReceiveItem.IsBound())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Delegate not bound"));
-		return false;
-	}
+bool UInputPort::RequestItem(FConveyorItem& OutItem) const
+{
+	const UOutputPort* OutputPort = Cast<UOutputPort>(ConnectedPort.Get());
+	if (!OutputPort) return false;
+	return OutputPort->GrabItem(OutItem);
+}
 
+bool UInputPort::ReceiveItem(const FConveyorItem& Item) const
+{
+	if (!OnTryReceiveItem.IsBound()) return false;
 	return OnTryReceiveItem.Execute(Item);
 }

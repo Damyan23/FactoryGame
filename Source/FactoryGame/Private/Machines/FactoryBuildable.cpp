@@ -14,15 +14,7 @@ AFactoryBuildable::AFactoryBuildable()
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>("Mesh");
 }
 
-bool AFactoryBuildable::ImportItem(FConveyorItem Item)
-{
-	return false;
-}
 
-bool AFactoryBuildable::OutputItem(FConveyorItem Item)
-{
-	return false;
-}
 
 void AFactoryBuildable::OnConstruction(const FTransform& Transform)
 {
@@ -54,18 +46,26 @@ void AFactoryBuildable::CollectPorts()
 	ForEachComponent<UInputPort>(false, [this](UInputPort* Port)
 	{
 		InputPorts.Add(Port);
-		Port->OnTryReceiveItem.BindUObject(this, &AFactoryBuildable::HandelTryReceive);
+		Port->OnTryReceiveItem.BindUObject(this, &AFactoryBuildable::TryImportItem);
 	});
 	
 	TInlineComponentArray<UOutputPort*> OutPorts;
 	GetComponents(OutPorts);
-	ForEachComponent<UOutputPort>(false, [this](UOutputPort* Port) { OutputPorts.Add(Port); });
+	ForEachComponent<UOutputPort>(false, [this](UOutputPort* Port)
+	{
+		OutputPorts.Add(Port);
+		Port->OnGrabRequest.BindUObject(this, &AFactoryBuildable::TryOutputItem);
+	});
 }
 
-bool AFactoryBuildable::HandelTryReceive(FConveyorItem Item)
-{
-	UE_LOG(LogTemp, Warning, TEXT("Goes into handle try receive"));
 
-	return ImportItem(Item);
+bool AFactoryBuildable::TryImportItem(const FConveyorItem& Item)
+{
+	return false;
+}
+
+bool AFactoryBuildable::TryOutputItem(FConveyorItem& OutItem)
+{
+	return false;
 }
 

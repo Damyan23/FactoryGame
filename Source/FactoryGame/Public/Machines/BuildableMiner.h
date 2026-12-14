@@ -28,7 +28,7 @@ public:
 
 	void HandleInventoryChanged();
 	void UpdateMiningState(const EMineState NewState);
-	virtual bool OutputItem(FConveyorItem Item) override;
+	virtual bool TryOutputItem(FConveyorItem& OutItem) override;
 
 protected:
 	UPROPERTY(VisibleAnywhere)
@@ -52,4 +52,8 @@ private:
 	void StopMining() const;
 
 	FTimerHandle MiningTimer;
+
+	UPROPERTY()
+	TObjectPtr<UResourceAsset> CurrentResource;
+	int CurrentPurity;
 };

@@ -22,6 +22,13 @@ void ABuildableMiner::BeginPlay()
 	UpdateMiningState(EMineState::Working);
 
 	Inventory->OnInventoryChanged.AddUObject(this, &ABuildableMiner::HandleInventoryChanged);
+
+	if (!ResourceInputPort->GetConnectedPort().IsValid()) return;
+	TWeakObjectPtr<UResourcePort> ResourcePort = Cast<UResourcePort>(ResourceInputPort->GetConnectedPort());
+	if (!ResourcePort.IsValid()) return;
+	
+	CurrentResource = ResourcePort->ResourceItem;
+	CurrentPurity = ResourcePort->Purity;
 }
 
 void ABuildableMiner::Tick(float DeltaSeconds)
@@ -61,18 +68,18 @@ void ABuildableMiner::UpdateMiningState(const EMineState NewState)
 	CurrentState = NewState;
 }
 
-bool ABuildableMiner::OutputItem(FConveyorItem Item)
+bool ABuildableMiner::TryOutputItem(FConveyorItem& OutItem)
 {
-	return Super::OutputItem(Item);
+	if (!IsValid(CurrentResource)) return false;
+	if (!Inventory->TryOutput(CurrentResource)) return false;
+
+	OutItem.ItemDataID = CurrentResource->GetPrimaryAssetId();
+	return true;
 }
 
 void ABuildableMiner::OnMineTick()
 {
-	if (!ResourceInputPort->GetConnectedPort().IsValid()) return;
-	TWeakObjectPtr<UResourcePort> ResourcePort = Cast<UResourcePort>(ResourceInputPort->GetConnectedPort());
-	if (!ResourcePort.IsValid()) return;
-
-	Inventory->TryInput(ResourcePort->ResourceItem, ResourcePort->Purity * AmountPerMineTick);
+	Inventory->TryInput(CurrentResource, CurrentPurity * AmountPerMineTick);
 }
 
 void ABuildableMiner::StartMining() const 

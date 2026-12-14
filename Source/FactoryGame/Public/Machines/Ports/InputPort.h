@@ -6,8 +6,7 @@
 #include "Machines/FactoryPortComponent.h"
 #include "InputPort.generated.h"
 
-
-DECLARE_DELEGATE_RetVal_OneParam(bool, FOnTryReceiveItem, FConveyorItem);
+DECLARE_DELEGATE_RetVal_OneParam(bool, FOnTryReceiveItem, const FConveyorItem&);
 /**
  * 
  */
@@ -22,11 +21,10 @@ protected:
 
 
 public:
+	virtual void BeginPlay() override;
+
 	FOnTryReceiveItem OnTryReceiveItem;
-	/**
-	 * Tries to import an item into the machine, to which the port is connected, inventory
-	 * @param Item The item to input
-	 * @return False if the machine is full. True if the item was successfully transferred
-	 */
-	bool TryImportItem(FConveyorItem Item) const;
+
+	bool RequestItem(FConveyorItem& OutItem) const;
+	bool ReceiveItem(const FConveyorItem& Item) const;
 };

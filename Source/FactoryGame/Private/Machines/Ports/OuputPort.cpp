@@ -4,17 +4,19 @@
 #include "Machines/Ports/InputPort.h"
 #include "Machines/Ports/OutputPort.h"
 
-bool UOutputPort::TryOutputItem(FConveyorItem Item)
+bool UOutputPort::GrabItem(FConveyorItem& OutItem) const
 {
-	if (ConnectedPort.IsValid())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Goes into try output"));
-		return Cast<UInputPort>(ConnectedPort)->TryImportItem(Item);
-	}
-
-	UE_LOG(LogTemp, Warning, TEXT("Port is not valid"));
-
+	if (OnGrabRequest.IsBound()) 
+		return OnGrabRequest.Execute(OutItem); 
+	
 	return false;
+}
+
+bool UOutputPort::SendItem(const FConveyorItem& Item) const
+{
+	const UInputPort* InputPort = Cast<UInputPort>(ConnectedPort.Get());
+	if (!InputPort) return false;
+	return InputPort->ReceiveItem(Item);
 }
 
 bool UOutputPort::CanConnectTo(const UFactoryPortComponent* Other) const

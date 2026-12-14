@@ -21,7 +21,7 @@ void ABuildableConveyor::BeginPlay()
 			if (InputPorts.IsEmpty()) return;
 
 			FConveyorItem Item;
-			ImportItem(Item);
+			TryImportItem(Item);
 
 		}, 1.0f, true);
 	}
@@ -31,25 +31,38 @@ void ABuildableConveyor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
+	if (HasRoomAtStart())
+	{
+		FConveyorItem Item;
+		InputPorts[0]->RequestItem(Item);
+		TryImportItem(Item);
+	}
+
 	MoveItems(DeltaSeconds);
 }
 
-bool ABuildableConveyor::ImportItem(FConveyorItem Item)
+bool ABuildableConveyor::HasRoomAtStart()
 {
-	UE_LOG(LogTemp, Warning, TEXT("Goes into import item"));
-	Item.Distance = Item.Distance / ConveyorLength;
 	FConveyorItem LastItemOnConveyor;
 	if (!Items.IsEmpty())
 		LastItemOnConveyor = Items.Last();
 
-
 	if (Items.IsEmpty() || LastItemOnConveyor.Distance >= MinSpacing)
 	{
-		Items.Push(Item);
-		
 		return true;
 	}
 
+	return true;
+}
+
+bool ABuildableConveyor::TryImportItem(const FConveyorItem& Item)
+{
+	if (HasRoomAtStart())
+	{
+		Items.Push(Item);
+		return true;
+	}
+	
 	return false;
 }
 
@@ -82,9 +95,8 @@ void ABuildableConveyor::MoveItems(float DeltaSeconds)
 				Item.Distance = FMath::Min(Item.Distance + ConveyorSpeed * DeltaSeconds, ConveyorLength);
 
 			if (Item.Distance >= ConveyorLength)
-				if (OutputPorts[0]->TryOutputItem(Item))
+				if (OutputPorts[0]->SendItem(Item))
 					Items.RemoveAt(i);
-			
 		}
 		else
 		{

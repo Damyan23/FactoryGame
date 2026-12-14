@@ -28,9 +28,8 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-	virtual bool HandelTryReceive(FConveyorItem Item);
-	virtual bool ImportItem(FConveyorItem Item);
-	virtual bool OutputItem(FConveyorItem Item);
+	virtual bool TryImportItem(const FConveyorItem& Item);
+	virtual bool TryOutputItem(FConveyorItem& OutItem);
 
 	UPROPERTY(BlueprintReadOnly)
 	TArray<TObjectPtr<UInputPort>> InputPorts;
