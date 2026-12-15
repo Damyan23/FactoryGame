@@ -120,7 +120,7 @@ void UBuildComponent::OnConfirmBuilding()
 
 	if (!GridSubsystem->IsAreaFree(CellPosition, CurrentDirection, CurrentMachineDataAsset->Size)) return;
 
-	FVector SpawnLocation = GridSubsystem->SnapToGrid(GetMousePosition());
+	FVector SpawnLocation = GridSubsystem->GetFootprintCenter(CellPosition, CurrentDirection, CurrentMachineDataAsset->Size);
 	FRotator SpawnRotation(0.f, static_cast<int32>(CurrentDirection) * 90.f, 0.f);
 
 	FActorSpawnParameters SpawnParameters;
@@ -128,7 +128,9 @@ void UBuildComponent::OnConfirmBuilding()
 	AFactoryBuildable* MachineToBuild = GetWorld()->SpawnActor<AFactoryBuildable>(CurrentMachineDataAsset->BuildingClass.LoadSynchronous(),
 		SpawnLocation, SpawnRotation, SpawnParameters);
 
-	if (!GridSubsystem->Occupy(CellPosition, CurrentDirection, CurrentMachineDataAsset->Size, MachineToBuild)) return;
+	if (!GridSubsystem->OccupyWithMachine(CellPosition, CurrentDirection, CurrentMachineDataAsset->Size, MachineToBuild)) return;
+
+	CurrentDirection = EGridDirection::North;
 }
 
 void UBuildComponent::UpdateMachinePreviewPosition()
@@ -136,7 +138,9 @@ void UBuildComponent::UpdateMachinePreviewPosition()
 	if (!IsValid(CurrentMachinePreview) || !IsValid(CurrentMachineDataAsset)
 		|| InteractionModeComponent->GetMode() != EInteractionMode::Build) return;
 
-	CurrentMachinePreview->SetActorLocation(GridSubsystem->SnapToGrid(GetMousePosition()));
+	CurrentMachinePreview->SetActorLocation(
+		GridSubsystem->GetFootprintCenter(GridSubsystem->WorldToCell(GetMousePosition()), 
+			CurrentDirection, CurrentMachineDataAsset->Size));
 
 
 	// DEF NEEDS TO BE REDONE

@@ -33,7 +33,7 @@ protected:
 	float MinSpacing = 30.f;
 
 	UPROPERTY(EditAnywhere)
-	bool bDebugSpawnItems;
+	bool bDebugSpawnItems = false;
 private:
 	TArray<FConveyorItem> Items;
 

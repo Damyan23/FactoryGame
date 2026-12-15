@@ -17,18 +17,12 @@ bool UInventoryComponent::TryInput(const UResourceAsset* Item, const int32 Amoun
 {
 	int InputSlotIndex = FindSlotForInsert(Item);
 
-	UE_LOG(LogTemp, Warning, TEXT("Tries to input item"));
-
 	if (InputSlotIndex != INDEX_NONE)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Item is input"));
-
 		InventorySlots[InputSlotIndex].AddItem(Item, Amount);
 		OnInventoryChanged.Broadcast();
 		return true;
 	}
-
-	UE_LOG(LogTemp, Warning, TEXT("Index of slot is -1, or it didnt find a slot"));
 
 	return false;
 }
@@ -81,8 +75,6 @@ void UInventoryComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 
 int32 UInventoryComponent::FindSlotForInsert(const UResourceAsset* Item) const
 {
-	UE_LOG(LogTemp, Warning, TEXT("Item passed is invalid? %hhd"), IsValid(Item))
-
 	if (!IsValid(Item)) return INDEX_NONE;
 	
 	int32 FirstEmptySlot = INDEX_NONE;
@@ -94,7 +86,6 @@ int32 UInventoryComponent::FindSlotForInsert(const UResourceAsset* Item) const
 		if (!IsValid(Slot.Item) && FirstEmptySlot == INDEX_NONE)
 		{
 			FirstEmptySlot = i;
-			UE_LOG(LogTemp, Warning, TEXT("Ok so find emptry slot with index %i"), i);
 			continue;
 		}
 

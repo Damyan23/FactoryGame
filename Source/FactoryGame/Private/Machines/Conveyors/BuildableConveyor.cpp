@@ -33,9 +33,16 @@ void ABuildableConveyor::Tick(float DeltaSeconds)
 
 	if (HasRoomAtStart())
 	{
+		UE_LOG(LogTemp, Warning, TEXT("tries to import"));
 		FConveyorItem Item;
-		InputPorts[0]->RequestItem(Item);
-		TryImportItem(Item);
+		if (!InputPorts[0]->RequestItem(Item))
+			UE_LOG(LogTemp, Warning, TEXT("Request item returns false"));
+
+		if (Item.Distance > ConveyorLength)
+			Item.Distance -= ConveyorLength;
+		if (Item.ItemDataID.IsValid())
+			TryImportItem(Item);
+		else UE_LOG(LogTemp, Warning, TEXT("item id is invalid"));
 	}
 
 	MoveItems(DeltaSeconds);
@@ -52,7 +59,7 @@ bool ABuildableConveyor::HasRoomAtStart()
 		return true;
 	}
 
-	return true;
+	return false;
 }
 
 bool ABuildableConveyor::TryImportItem(const FConveyorItem& Item)
@@ -60,6 +67,7 @@ bool ABuildableConveyor::TryImportItem(const FConveyorItem& Item)
 	if (HasRoomAtStart())
 	{
 		Items.Push(Item);
+		UE_LOG(LogTemp, Warning, TEXT("Imports item"));
 		return true;
 	}
 	

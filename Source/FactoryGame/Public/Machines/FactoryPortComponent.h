@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Components/ArrowComponent.h"
 #include "Components/SphereComponent.h"
 #include "Conveyors/ConveyorItem.h"
 #include "FactoryPortComponent.generated.h"

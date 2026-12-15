@@ -19,8 +19,12 @@ class FACTORYGAME_API UInputPort : public UFactoryPortComponent
 protected:
 	virtual bool CanConnectTo(const UFactoryPortComponent* Other) const override;
 
-
 public:
+
+	UPROPERTY(Transient)
+	TObjectPtr<UArrowComponent> Arrow;
+
+	virtual void OnRegister() override;
 	virtual void BeginPlay() override;
 
 	FOnTryReceiveItem OnTryReceiveItem;

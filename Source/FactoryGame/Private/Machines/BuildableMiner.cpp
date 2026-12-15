@@ -70,8 +70,16 @@ void ABuildableMiner::UpdateMiningState(const EMineState NewState)
 
 bool ABuildableMiner::TryOutputItem(FConveyorItem& OutItem)
 {
-	if (!IsValid(CurrentResource)) return false;
-	if (!Inventory->TryOutput(CurrentResource)) return false;
+	if (!IsValid(CurrentResource))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Current Resource is null"));
+		return false;
+	}
+	if (!Inventory->TryOutput(CurrentResource))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Inventory component returns false"));
+		return false;
+	}
 
 	OutItem.ItemDataID = CurrentResource->GetPrimaryAssetId();
 	return true;

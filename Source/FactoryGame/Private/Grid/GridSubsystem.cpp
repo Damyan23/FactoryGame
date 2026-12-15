@@ -50,6 +50,16 @@ TArray<FIntPoint> UGridSubsystem::GetFootprintCells(const FIntPoint& AnchorCellP
 	return FootprintCells;
 }
 
+FVector UGridSubsystem::GetFootprintCenter(const FIntPoint& Anchor, EGridDirection Direction,
+	const FIntPoint& Size) const
+{
+	const FIntPoint Rotated = GetRotatedSize(Direction, Size);
+	FVector Center = CellToWorld(Anchor);
+	Center.X += (Rotated.X - 1) * CellSize / 2.f;
+	Center.Y += (Rotated.Y - 1) * CellSize / 2.f;
+	return Center;
+}
+
 FIntPoint UGridSubsystem::GetRotatedSize(const EGridDirection Direction, const FIntPoint& Size) const
 {
 	if (Direction == EGridDirection::East || Direction == EGridDirection::West)
@@ -70,7 +80,7 @@ bool UGridSubsystem::IsAreaFree(const FIntPoint& AnchorCellPosition, EGridDirect
 	return true;
 }
 
-bool UGridSubsystem::Occupy(const FIntPoint& AnchorCellPosition, EGridDirection Direction, const FIntPoint& Size, AFactoryBuildable* Machine)
+bool UGridSubsystem::OccupyWithMachine(const FIntPoint& AnchorCellPosition, EGridDirection Direction, const FIntPoint& Size, AFactoryBuildable* Machine)
 {
 	if (!IsAreaFree(AnchorCellPosition, Direction, Size)) return false;
 
@@ -81,6 +91,15 @@ bool UGridSubsystem::Occupy(const FIntPoint& AnchorCellPosition, EGridDirection 
 		OccupiedCells.Add(Point, Machine);
 	}
 
+	return true;
+}
+
+bool UGridSubsystem::OccupyWithOreNode(const FIntPoint& AnchorCellPosition, EGridDirection Direction, const FIntPoint& Size,
+	AResourceNode* OreNode)
+{
+	if (CellsWithResource[AnchorCellPosition] == OreNode) return false;
+
+	CellsWithResource[AnchorCellPosition] = OreNode;
 	return true;
 }
 

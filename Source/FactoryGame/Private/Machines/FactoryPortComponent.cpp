@@ -31,14 +31,23 @@ void UFactoryPortComponent::TryAutoConnect()
 		UE_LOG(LogTemp, Warning, TEXT("Component looping over: %s"), *Component->GetName());
 
 		UFactoryPortComponent* Port = Cast<UFactoryPortComponent>(Component);
-		if (Port && CanConnectTo(Port))
+		if (Port && CanConnectTo(Port) && !ConnectedPort.IsValid())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Bound on %s owner %s"), *Port->GetName(), *GetName());
 			Connect(Port);
+		}
+			
+
+		
 	}
 }
 
 void UFactoryPortComponent::Connect(UFactoryPortComponent* Other)
 {
 	ConnectedPort = Other;
+	Other->TryAutoConnect();
+
+	
 
 	UE_LOG(LogTemp, Warning, TEXT("Port is connected"));
 }

@@ -6,6 +6,7 @@
 #include "GridSettings.h"
 #include "BuildSystem/GridDirection.h"
 #include "Machines/FactoryBuildable.h"
+#include "Resources/ResourceNode.h"
 #include "Subsystems/Subsystem.h"
 #include "GridSubsystem.generated.h"
 
@@ -29,19 +30,24 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	TArray<FIntPoint> GetFootprintCells(const FIntPoint& AnchorCellPosition, const EGridDirection Direction, FIntPoint Size) const;
+	UFUNCTION()
+	FVector GetFootprintCenter(const FIntPoint& Anchor, EGridDirection Direction, const FIntPoint& Size) const;
 
 	FIntPoint GetRotatedSize(const EGridDirection Direction, const FIntPoint& Size) const;
 
 	UFUNCTION(BlueprintCallable)
 	bool IsAreaFree(const FIntPoint& AnchorCellPosition, EGridDirection Direction, const FIntPoint& Size) const;
 	UFUNCTION(BlueprintCallable)
-	bool Occupy(const FIntPoint& AnchorCellPosition, EGridDirection Direction, const FIntPoint& Size, AFactoryBuildable* Machine);
+	bool OccupyWithMachine(const FIntPoint& AnchorCellPosition, EGridDirection Direction, const FIntPoint& Size, AFactoryBuildable* Machine);
+	UFUNCTION(BlueprintCallable)
+	bool OccupyWithOreNode(const FIntPoint& AnchorCellPosition, EGridDirection Direction, const FIntPoint& Size, AResourceNode* OreNode);
 	UFUNCTION(BlueprintCallable)
 	void Free(FIntPoint GridPosition);
 	
 
 protected:
 	TMap<FIntPoint, TObjectPtr<AFactoryBuildable>> OccupiedCells;
+	TMap<FIntPoint, TObjectPtr<AResourceNode>> CellsWithResource;
 
 private:
 	float CellSize = 0;

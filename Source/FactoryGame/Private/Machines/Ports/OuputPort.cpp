@@ -6,8 +6,12 @@
 
 bool UOutputPort::GrabItem(FConveyorItem& OutItem) const
 {
-	if (OnGrabRequest.IsBound()) 
-		return OnGrabRequest.Execute(OutItem); 
+	if (OnGrabRequest.IsBound())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Grab on %s owner %s"), *GetName(), *GetOwner()->GetName())
+		return OnGrabRequest.Execute(OutItem);
+	}
+		
 	
 	return false;
 }
