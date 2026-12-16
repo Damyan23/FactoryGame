@@ -33,16 +33,13 @@ void ABuildableConveyor::Tick(float DeltaSeconds)
 
 	if (HasRoomAtStart())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("tries to import"));
 		FConveyorItem Item;
 		if (!InputPorts[0]->RequestItem(Item))
 			UE_LOG(LogTemp, Warning, TEXT("Request item returns false"));
 
-		if (Item.Distance > ConveyorLength)
-			Item.Distance -= ConveyorLength;
 		if (Item.ItemDataID.IsValid())
 			TryImportItem(Item);
-		else UE_LOG(LogTemp, Warning, TEXT("item id is invalid"));
+		else UE_LOG(LogTemp, Warning, TEXT("Item id is invalid"));
 	}
 
 	MoveItems(DeltaSeconds);
@@ -64,10 +61,12 @@ bool ABuildableConveyor::HasRoomAtStart()
 
 bool ABuildableConveyor::TryImportItem(const FConveyorItem& Item)
 {
+	FConveyorItem ItemCopy = Item;
+	ItemCopy.Distance /= ConveyorLength;
+
 	if (HasRoomAtStart())
 	{
-		Items.Push(Item);
-		UE_LOG(LogTemp, Warning, TEXT("Imports item"));
+		Items.Push(ItemCopy);
 		return true;
 	}
 	
@@ -83,35 +82,25 @@ float ABuildableConveyor::GetEntranceClearance() const
 
 void ABuildableConveyor::MoveItems(float DeltaSeconds)
 {
+	UInputPort* InputPort = InputPorts[0];
+	UOutputPort* OutputPort = OutputPorts[0];
+
+	float FrontLimit = ConveyorLength;
+	if (OutputPort->GetConnectedPort().IsValid())
+	{
+		if (ABuildableConveyor* Next = Cast<ABuildableConveyor>(OutputPort->GetConnectedPort()->GetOwner()))
+			FrontLimit = ConveyorLength + Next->GetEntranceClearance() - MinSpacing;
+	}
+
 	for (int32 i = 0; i < Items.Num(); i++)
 	{
 		FConveyorItem& Item = Items[i];
-
-		UInputPort* InputPort = InputPorts[0];
-		UOutputPort* OutputPort = OutputPorts[0];
-
-		if (i == 0)
-		{
-			
-			if (OutputPort->GetConnectedPort().IsValid() && IsValid(OutputPort->GetConnectedPort()->GetOwner()))
-			{
-				if (ABuildableConveyor* ConnectedConveyor = Cast<ABuildableConveyor>(OutputPort->GetConnectedPort()->GetOwner()))
-					Item.Distance = FMath::Min(Item.Distance + ConveyorSpeed * DeltaSeconds,
-						ConveyorLength + ConnectedConveyor->GetEntranceClearance() - MinSpacing);
-			}
-			else
-				Item.Distance = FMath::Min(Item.Distance + ConveyorSpeed * DeltaSeconds, ConveyorLength);
-
-			if (Item.Distance >= ConveyorLength)
-				if (OutputPorts[0]->SendItem(Item))
-					Items.RemoveAt(i);
-		}
-		else
-		{
-			Item.Distance = FMath::Min(Item.Distance + ConveyorSpeed * DeltaSeconds, Items[i - 1].Distance - MinSpacing);
-		}
-
+		const float Limit = (i == 0) ? FrontLimit : Items[i - 1].Distance - MinSpacing;
+		Item.Distance = FMath::Min(Item.Distance + ConveyorSpeed * DeltaSeconds, Limit);
 		FVector DrawLocation = InputPort->GetComponentLocation() + (OutputPort->GetComponentLocation() - InputPort->GetComponentLocation()).GetSafeNormal() * Item.Distance;
 		DrawDebugSphere(GetWorld(), DrawLocation, 5, 10, FColor::Green);
 	}
+
+	if (Items.Num() > 0 && Items[0].Distance >= ConveyorLength && OutputPort->SendItem(Items[0]))
+		Items.RemoveAt(0);
 }

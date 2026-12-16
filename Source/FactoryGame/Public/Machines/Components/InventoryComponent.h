@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "Resources/ResourceAsset.h"
+#include "Resources/ItemData.h"
 #include "InventoryComponent.generated.h"
 
 UENUM()
@@ -16,11 +16,12 @@ struct FInventorySlot
 	GENERATED_BODY()
 	
 	UPROPERTY(EditDefaultsOnly) ESlotRole Role;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<const UResourceAsset> Item;
+	UPROPERTY(EditDefaultsOnly) EItemType ItemTypeFilter;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<const UItemData> Item;
 	UPROPERTY(VisibleAnywhere) int32 Count;
 	UPROPERTY(EditDefaultsOnly, meta = (ClampMin = 1)) int32 Capacity;
 
-	void AddItem(const UResourceAsset* ItemToAdd, const int32 Amount)
+	void AddItem(const UItemData* ItemToAdd, const int32 Amount)
 	{
 		if (!IsValid(Item)) Item = ItemToAdd;
 		Count = FMath::Min(Count + Amount, Capacity);
@@ -49,23 +50,18 @@ public:
 
 	FOnInventoryChanged OnInventoryChanged;
 
-	bool TryInput(const UResourceAsset* Item, const int32 Amount);
-	bool TryOutput(const UResourceAsset* Item);
+	bool TryInput(const UItemData* Item, const int32 Amount);
+	bool TryOutput(const UItemData* Item);
 
-	bool HasRoomFor(const UResourceAsset* Item);
+	void ConsumeItem(const UItemData* Item);
+	int GetItemCount(const UItemData* Item);
+	bool HasRoomFor(const UItemData* Item, ESlotRole SlotRole);
 
 protected:
-	// Called when the game starts
-	virtual void BeginPlay() override;
-
 	UPROPERTY(EditAnywhere)
 	TArray<FInventorySlot> InventorySlots;
 
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-
 private:
-	int32 FindSlotForInsert(const UResourceAsset* Item) const;
-	int32 FindSlotForOutput(const UResourceAsset* Item) const;
+	int32 FindSlotForInsert(const UItemData* Item) const;
+	int32 FindSlotForOutput(const UItemData* Item) const;
 };

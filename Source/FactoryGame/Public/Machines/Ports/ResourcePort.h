@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Machines/FactoryPortComponent.h"
-#include "Resources/ResourceAsset.h"
+#include "Resources/ItemData.h"
 #include "ResourcePort.generated.h"
 
 /**
@@ -19,7 +19,7 @@ public:
 	virtual bool CanConnectTo(const UFactoryPortComponent* Other) const override;
 
 	UPROPERTY(VisibleAnywhere) 
-	TObjectPtr<UResourceAsset> ResourceItem;
+	TObjectPtr<UItemData> ResourceItem;
 
 	UPROPERTY(VisibleAnywhere)
 	int32 Purity = 1;

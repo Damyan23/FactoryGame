@@ -4,13 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
-#include "ResourceAsset.generated.h"
+#include "ItemData.generated.h"
+
+UENUM()
+enum class EItemType : uint8 { RawOre, Ingot, Component };
 
 /**
  * 
  */
 UCLASS()
-class FACTORYGAME_API UResourceAsset : public UPrimaryDataAsset
+class FACTORYGAME_API UItemData : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 
@@ -22,5 +25,8 @@ public:
 	TObjectPtr<UStaticMesh> ItemMesh;
 
 	UPROPERTY(EditDefaultsOnly)
+	EItemType ItemType;
+
+	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UTexture2D> Icon;
-};
+};	

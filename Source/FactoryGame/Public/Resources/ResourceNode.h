@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "ResourceAsset.h"
+#include "ItemData.h"
 #include "GameFramework/Actor.h"
 #include "Machines/Ports/ResourcePort.h"
 #include "ResourceNode.generated.h"
@@ -21,7 +21,7 @@ public:
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
 	UPROPERTY(EditAnywhere)
-	TObjectPtr<UResourceAsset> ResourceItem;
+	TObjectPtr<UItemData> ResourceItem;
 
 	UPROPERTY(EditAnywhere)
 	int Purity = 1;

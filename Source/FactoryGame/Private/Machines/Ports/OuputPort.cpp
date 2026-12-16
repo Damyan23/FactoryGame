@@ -20,6 +20,9 @@ bool UOutputPort::SendItem(const FConveyorItem& Item) const
 {
 	const UInputPort* InputPort = Cast<UInputPort>(ConnectedPort.Get());
 	if (!InputPort) return false;
+
+	UE_LOG(LogTemp, Warning, TEXT("Tries to send item"));
+
 	return InputPort->ReceiveItem(Item);
 }
 

@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "ResourceAsset.h"
+#include "ItemData.h"
 #include "ResourceNode.h"
 #include "GameFramework/Actor.h"
 #include "ResourceNodeSpawner.generated.h"

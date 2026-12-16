@@ -10,19 +10,13 @@ ABuildableMiner::ABuildableMiner()
 	ResourceInputPort = CreateDefaultSubobject<UResourceInputPort>("ResourceInputPort");
 
 	ResourceInputPort->SetupAttachment(Mesh);
-
-	Inventory = CreateDefaultSubobject<UInventoryComponent>("Inventory");
 }
 
 void ABuildableMiner::BeginPlay()
 {
 	Super::BeginPlay();
 
-	GetWorldTimerManager().SetTimer(MiningTimer, this, &ABuildableMiner::OnMineTick, MiningSpeed, true);
-	UpdateMiningState(EMineState::Working);
-
-	Inventory->OnInventoryChanged.AddUObject(this, &ABuildableMiner::HandleInventoryChanged);
-
+	if (!ensure(ResourceInputPort)) return;
 	if (!ResourceInputPort->GetConnectedPort().IsValid()) return;
 	TWeakObjectPtr<UResourcePort> ResourcePort = Cast<UResourcePort>(ResourceInputPort->GetConnectedPort());
 	if (!ResourcePort.IsValid()) return;
@@ -36,36 +30,18 @@ void ABuildableMiner::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 }
 
-void ABuildableMiner::HandleInventoryChanged()
+bool ABuildableMiner::CanWork() const
 {
-	if (!ResourceInputPort->GetConnectedPort().IsValid())
-	{
-		UpdateMiningState(EMineState::Idle);
-		return;
-	}
+	if (!ResourceInputPort->GetConnectedPort().IsValid()) return false;
 	TWeakObjectPtr<UResourcePort> ResourcePort = Cast<UResourcePort>(ResourceInputPort->GetConnectedPort());
-	if (!ResourcePort.IsValid())
-	{
-		UpdateMiningState(EMineState::Idle);
-		return;
-	}
+	if (!ResourcePort.IsValid()) return false;
 
-	if (Inventory->HasRoomFor(ResourcePort->ResourceItem))
-		UpdateMiningState(EMineState::Working);
-	else UpdateMiningState(EMineState::Idle);
+	return Inventory->HasRoomFor(ResourcePort->ResourceItem, ESlotRole::Storage);
 }
 
-void ABuildableMiner::UpdateMiningState(const EMineState NewState)
+void ABuildableMiner::DoWorkCycle()
 {
-	if (CurrentState == NewState) return;
-	switch (NewState)
-	{
-		case EMineState::Idle: StopMining(); break;
-		case EMineState::Working: StartMining(); break;
-		
-	}
-
-	CurrentState = NewState;
+	Inventory->TryInput(CurrentResource, CurrentPurity * AmountPerMineTick);
 }
 
 bool ABuildableMiner::TryOutputItem(FConveyorItem& OutItem)
@@ -83,21 +59,4 @@ bool ABuildableMiner::TryOutputItem(FConveyorItem& OutItem)
 
 	OutItem.ItemDataID = CurrentResource->GetPrimaryAssetId();
 	return true;
-}
-
-void ABuildableMiner::OnMineTick()
-{
-	Inventory->TryInput(CurrentResource, CurrentPurity * AmountPerMineTick);
-}
-
-void ABuildableMiner::StartMining() const 
-{
-	UE_LOG(LogTemp, Warning, TEXT("Miner started"));
-	GetWorldTimerManager().UnPauseTimer(MiningTimer);
-}
-
-void ABuildableMiner::StopMining() const
-{
-	UE_LOG(LogTemp, Warning, TEXT("Miner stopped"));
-	GetWorldTimerManager().PauseTimer(MiningTimer);
 }

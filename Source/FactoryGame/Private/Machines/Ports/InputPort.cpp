@@ -42,5 +42,8 @@ bool UInputPort::RequestItem(FConveyorItem& OutItem) const
 bool UInputPort::ReceiveItem(const FConveyorItem& Item) const
 {
 	if (!OnTryReceiveItem.IsBound()) return false;
+
+	UE_LOG(LogTemp, Warning, TEXT("On try recieve item is bound"));
+
 	return OnTryReceiveItem.Execute(Item);
 }

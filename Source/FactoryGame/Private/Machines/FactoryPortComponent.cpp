@@ -36,9 +36,6 @@ void UFactoryPortComponent::TryAutoConnect()
 			UE_LOG(LogTemp, Warning, TEXT("Bound on %s owner %s"), *Port->GetName(), *GetName());
 			Connect(Port);
 		}
-			
-
-		
 	}
 }
 
@@ -46,8 +43,6 @@ void UFactoryPortComponent::Connect(UFactoryPortComponent* Other)
 {
 	ConnectedPort = Other;
 	Other->TryAutoConnect();
-
-	
 
 	UE_LOG(LogTemp, Warning, TEXT("Port is connected"));
 }
