@@ -6,7 +6,7 @@
 #include "Machines/FactoryPortComponent.h"
 #include "OutputPort.generated.h"
 
-DECLARE_DELEGATE_RetVal_OneParam(bool, FOnGrabRequest, FConveyorItem&);
+DECLARE_DELEGATE_RetVal_TwoParams(bool, FOnGrabRequest, FConveyorItem&, const UOutputPort*);
 
 /**
  * 
@@ -18,6 +18,9 @@ class FACTORYGAME_API UOutputPort : public UFactoryPortComponent
 	
 public:
 	FOnGrabRequest OnGrabRequest;
+
+	UPROPERTY(EditAnywhere)
+	int OutputLane = 0;
 
 	bool GrabItem(FConveyorItem& OutItem) const;
 	bool SendItem(const FConveyorItem& Item) const;

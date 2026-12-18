@@ -6,7 +6,7 @@
 #include "Machines/FactoryPortComponent.h"
 
 // Sets default values
-AFactoryBuildable::AFactoryBuildable()
+AFactoryBuildable::	AFactoryBuildable()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
@@ -64,7 +64,7 @@ bool AFactoryBuildable::TryImportItem(const FConveyorItem& Item)
 	return false;
 }
 
-bool AFactoryBuildable::TryOutputItem(FConveyorItem& OutItem)
+bool AFactoryBuildable::TryOutputItem(FConveyorItem& OutItem, const UOutputPort* Port)
 {
 	return false;
 }

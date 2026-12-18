@@ -24,6 +24,8 @@ public:
 
 	virtual void BeginPlay() override;
 
+	virtual bool TryOutputItem(FConveyorItem& OutItem, const UOutputPort* Port) override;
+
 	void HandleInventoryChanged();
 	void UpdateWorkingState(const EMachineState NewState);
 

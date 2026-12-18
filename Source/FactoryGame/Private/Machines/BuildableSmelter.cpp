@@ -37,7 +37,7 @@ void ABuildableSmelter::DoWorkCycle()
 
 	for (int i = 0; i < CurrentRecipe->Outputs.Num(); i++)
 	{
-		Inventory->TryOutput(CurrentRecipe->Outputs[i].ItemData);
+		Inventory->StageOutput(CurrentRecipe->Outputs[i].ItemData);
 	}
 }
 

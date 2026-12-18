@@ -22,8 +22,6 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
-	virtual bool TryOutputItem(FConveyorItem& OutItem) override;
-
 protected:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UResourceInputPort> ResourceInputPort;

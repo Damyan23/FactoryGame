@@ -13,14 +13,32 @@ UInventoryComponent::UInventoryComponent()
 	// ...
 }
 
-bool UInventoryComponent::TryInput(const UItemData* Item, const int32 Amount)
+void UInventoryComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	InputSlotIndices.Reset();
+	OutputSlotIndices.Reset();
+
+	for (int32 i = 0; i < InventorySlots.Num(); i++)
+	{
+		const FInventorySlot& Slot = InventorySlots[i];
+		
+		if (Slot.Role == ESlotRole::Input)
+			InputSlotIndices.Add(i);
+		else if (Slot.Role == ESlotRole::Output)
+			OutputSlotIndices.Add(i);
+	}
+}
+
+bool UInventoryComponent::TryInput(const UItemData* Item, const int32 Count)
 {
 	int InputSlotIndex = FindSlotForInsert(Item);
 
 	if (InputSlotIndex != INDEX_NONE)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Does find a port"));
-		InventorySlots[InputSlotIndex].AddItem(Item, Amount);
+		InventorySlots[InputSlotIndex].AddItem(Item, Count);
 		OnInventoryChanged.Broadcast();
 		return true;
 	}
@@ -30,12 +48,25 @@ bool UInventoryComponent::TryInput(const UItemData* Item, const int32 Amount)
 	return false;
 }
 
-bool UInventoryComponent::TryOutput(const UItemData* Item)
+bool UInventoryComponent::StageOutput(const UItemData* Item, int32 Count)
 {
 	int OutputSlotIndex = FindSlotForOutput(Item);
 	if (OutputSlotIndex != INDEX_NONE)
 	{
-		InventorySlots[OutputSlotIndex].AddItem(Item, 1);
+		InventorySlots[OutputSlotIndex].AddItem(Item, Count);
+		OnInventoryChanged.Broadcast();
+		return true;
+	}
+
+	return false;
+}
+
+bool UInventoryComponent::TryPushOutput(const UItemData* Item, int32 Count)
+{
+	int OutputSlotIndex = FindSlotForOutput(Item);
+	if (OutputSlotIndex != INDEX_NONE)
+	{
+		InventorySlots[OutputSlotIndex].OutputItem(Count);
 		OnInventoryChanged.Broadcast();
 		return true;
 	}
@@ -50,7 +81,7 @@ void UInventoryComponent::ConsumeItem(const UItemData* Item)
 	if (InputSlotIndex == INDEX_NONE) return;
 
 	UE_LOG(LogTemp, Warning, TEXT("Does find a port"));
-	InventorySlots[InputSlotIndex].OutputItem();
+	InventorySlots[InputSlotIndex].OutputItem(1);
 	OnInventoryChanged.Broadcast();
 }
 
@@ -78,6 +109,49 @@ bool UInventoryComponent::HasRoomFor(const UItemData* Item, ESlotRole SlotRole)
 	}
 
 	return false;
+}
+
+int32 UInventoryComponent::GetSlotIndex(ESlotRole Role, int32 Lane) const
+{
+	if (Role == ESlotRole::Input && InputSlotIndices.IsValidIndex(Lane))
+		return InputSlotIndices[Lane];
+	else if (Role == ESlotRole::Output && OutputSlotIndices.IsValidIndex(Lane))
+		return OutputSlotIndices[Lane];
+
+	return INDEX_NONE;
+}
+
+const FInventorySlot& UInventoryComponent::GetSlot(int32 SlotIndex) const
+{
+	return InventorySlots[SlotIndex];
+}
+
+
+bool UInventoryComponent::CanAccept(int32 SlotIndex, const UItemData* Item, int32 Count) const
+{
+	const FInventorySlot& Slot = GetSlot(SlotIndex);
+	if ((!Slot.Item || Slot.Item == Item) && Slot.Count + Count <= Slot.Capacity) return false;
+
+	return true;
+}
+
+int32 UInventoryComponent::AddToSlot(int32 SlotIndex, const UItemData* Item, int32 Count)
+{
+	if (CanAccept(SlotIndex, Item, Count))
+	{
+		FInventorySlot& Slot = InventorySlots[SlotIndex];
+		OnInventoryChanged.Broadcast();
+		return Slot.AddItem(Item, Count);
+	}
+
+	return Count;
+}
+
+int32 UInventoryComponent::RemoveFromSlot(int32 SlotIndex, int32 Count)
+{
+	FInventorySlot& Slot = InventorySlots[SlotIndex];
+	OnInventoryChanged.Broadcast();
+	return Slot.OutputItem(Count);
 }
 
 

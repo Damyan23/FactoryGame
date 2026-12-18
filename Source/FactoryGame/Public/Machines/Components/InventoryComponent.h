@@ -21,19 +21,30 @@ struct FInventorySlot
 	UPROPERTY(VisibleAnywhere) int32 Count;
 	UPROPERTY(EditDefaultsOnly, meta = (ClampMin = 1)) int32 Capacity;
 
-	void AddItem(const UItemData* ItemToAdd, const int32 Amount)
+	int32 AddItem(const UItemData* ItemToAdd, const int32 Amount)
 	{
-		if (!IsValid(Item)) Item = ItemToAdd;
-		Count = FMath::Min(Count + Amount, Capacity);
+		if (IsValid(Item) && Item != ItemToAdd) return Amount;
+
+		const int32 Space = Capacity - Count;
+		const int32 Added = FMath::Min(Amount, Space);
+		if (Added <= 0) return Amount;
+
+		Item = ItemToAdd;
+		Count += Added;
+		return Amount - Added;
 	}
 
-	void OutputItem()
+	int32 OutputItem(int32 Amount)
 	{
-		if (Count > 0)
-			Count--;
-		else
-			Item = nullptr;
+		if (!IsValid(Item)) return Amount;
 
+		const int32 Removed = FMath::Min(Amount, Count);
+		if (Removed <= 0) return Amount;
+
+		Count -= Removed;
+		if (Count <= 0) Item = nullptr;
+
+		return Amount - Removed;
 	}
 };
 
@@ -48,14 +59,24 @@ public:
 	// Sets default values for this component's properties
 	UInventoryComponent();
 
+	virtual void BeginPlay() override;
+
 	FOnInventoryChanged OnInventoryChanged;
 
-	bool TryInput(const UItemData* Item, const int32 Amount);
-	bool TryOutput(const UItemData* Item);
+	bool TryInput(const UItemData* Item, const int32 Count = 1);
+	bool StageOutput(const UItemData* Item, int32 Count = 1);
+	bool TryPushOutput(const UItemData* Item, int32 Count = 1);
 
 	void ConsumeItem(const UItemData* Item);
 	int GetItemCount(const UItemData* Item);
 	bool HasRoomFor(const UItemData* Item, ESlotRole SlotRole);
+
+	int32 GetSlotIndex(ESlotRole Role, int32 Lane) const;
+	const FInventorySlot& GetSlot(int32 SlotIndex) const;
+
+	bool CanAccept(int32 SlotIndex, const UItemData* Item, int32 Count) const;
+	int32 AddToSlot(int32 SlotIndex, const UItemData* Item, int32 Count);
+	int32 RemoveFromSlot(int32 SlotIndex, int32 Count);
 
 protected:
 	UPROPERTY(EditAnywhere)
@@ -64,4 +85,7 @@ protected:
 private:
 	int32 FindSlotForInsert(const UItemData* Item) const;
 	int32 FindSlotForOutput(const UItemData* Item) const;
+
+	TArray<int32> InputSlotIndices;
+	TArray<int32> OutputSlotIndices;
 };

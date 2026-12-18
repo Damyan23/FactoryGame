@@ -21,7 +21,6 @@ public:
 
 
 	virtual bool TryImportItem(const FConveyorItem& Item) override;
-	virtual bool TryOutputItem(FConveyorItem& OutItem) override;
 
 	virtual bool CanWork() const override;
 	

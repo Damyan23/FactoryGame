@@ -29,7 +29,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	virtual bool TryImportItem(const FConveyorItem& Item);
-	virtual bool TryOutputItem(FConveyorItem& OutItem);
+	virtual bool TryOutputItem(FConveyorItem& OutItem, const UOutputPort* Port);
 
 	UPROPERTY(BlueprintReadOnly)
 	TArray<TObjectPtr<UInputPort>> InputPorts;
