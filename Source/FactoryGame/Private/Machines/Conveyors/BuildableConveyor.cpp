@@ -3,6 +3,7 @@
 
 #include "Machines/Conveyors/BuildableConveyor.h"
 
+#include "Engine/AssetManager.h"
 #include "Machines/FactoryPortComponent.h"
 
 void ABuildableConveyor::BeginPlay()
@@ -61,18 +62,14 @@ bool ABuildableConveyor::HasRoomAtStart()
 
 bool ABuildableConveyor::TryImportItem(const FConveyorItem& Item)
 {
+	if (!HasRoomAtStart()) return false;
+
 	FConveyorItem ItemCopy = Item;
-	ItemCopy.Distance /= ConveyorLength;
-
-	if (HasRoomAtStart())
-	{
-		Items.Push(ItemCopy);
-		return true;
-	}
-	
-	return false;
+	ItemCopy.Distance = 0.f;
+	ItemCopy.InstanceIdx = AcquireInstance(ItemCopy, GetItemTransform(0.f));
+	Items.Push(ItemCopy);
+	return true;
 }
-
 float ABuildableConveyor::GetEntranceClearance() const
 {
 	if (Items.IsEmpty()) return FLT_MAX;
@@ -97,10 +94,60 @@ void ABuildableConveyor::MoveItems(float DeltaSeconds)
 		FConveyorItem& Item = Items[i];
 		const float Limit = (i == 0) ? FrontLimit : Items[i - 1].Distance - MinSpacing;
 		Item.Distance = FMath::Min(Item.Distance + ConveyorSpeed * DeltaSeconds, Limit);
-		FVector DrawLocation = InputPort->GetComponentLocation() + (OutputPort->GetComponentLocation() - InputPort->GetComponentLocation()).GetSafeNormal() * Item.Distance;
-		DrawDebugSphere(GetWorld(), DrawLocation, 5, 10, FColor::Green);
+
+		if (auto* ISM = GetISM(Item.ItemData))
+			ISM->UpdateInstanceTransform(Item.InstanceIdx, GetItemTransform(Item.Distance), true, false);
 	}
 
 	if (Items.Num() > 0 && Items[0].Distance >= ConveyorLength && OutputPort->SendItem(Items[0]))
+	{
+		const FConveyorItem Done = Items[0];
 		Items.RemoveAt(0);
+		ReleaseInstance(Done.ItemData, Done.InstanceIdx);
+	}
+		
+}
+
+UInstancedStaticMeshComponent* ABuildableConveyor::GetISM(const UItemData* Item)
+{
+	if (!Item || !Item->ItemMesh) return nullptr;
+
+	if (auto* Found = ItemISMs.FindRef(Item)) return Found;
+
+	auto* ISM = NewObject<UInstancedStaticMeshComponent>(this);
+	ISM->SetStaticMesh(Item->ItemMesh);
+	ISM->SetCollisionEnabled(ECollisionEnabled::Type::NoCollision);
+	ISM->SetupAttachment(RootComponent);
+	ISM->RegisterComponent();
+	ItemISMs.Add(Item, ISM);
+	return ISM;
+}
+
+int32 ABuildableConveyor::AcquireInstance(const FConveyorItem& Item, const FTransform& T)
+{
+	auto* ISM = GetISM(Item.ItemData);
+	TArray<int32>& Free = FreeIndices.FindOrAdd(Item.ItemData);
+	if (Free.Num() > 0)
+	{
+		int Idx = Free.Pop();
+		ISM->UpdateInstanceTransform(Idx, T, true, true);
+		return Idx;
+	}
+
+	return ISM->AddInstance(T, true);
+}
+
+void ABuildableConveyor::ReleaseInstance(const UItemData* Item, int32 Idx)
+{
+	FTransform Hidden(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+	GetISM(Item)->UpdateInstanceTransform(Idx, Hidden, true, true);
+	FreeIndices.FindOrAdd(Item).Add(Idx);
+}
+
+FTransform ABuildableConveyor::GetItemTransform(float Distance) const
+{
+	const FVector A = InputPorts[0]->GetComponentLocation();
+	const FVector B = OutputPorts[0]->GetComponentLocation();
+	const FVector Dir = (B - A).GetSafeNormal();
+	return FTransform(Dir.Rotation(), A + Dir * Distance);
 }

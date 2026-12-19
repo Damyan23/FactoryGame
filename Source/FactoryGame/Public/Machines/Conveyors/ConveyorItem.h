@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Resources/ItemData.h"
 #include "ConveyorItem.generated.h"
 
 USTRUCT(BlueprintType)
@@ -13,6 +14,10 @@ struct FConveyorItem
 	UPROPERTY()
 	FPrimaryAssetId ItemDataID;
 
+	UPROPERTY() TObjectPtr<const UItemData> ItemData = nullptr;
+
 	float Distance = 0;
+
+	int32 InstanceIdx = INDEX_NONE;
 };
  

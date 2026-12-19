@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "Machines/FactoryBuildable.h"
+#include "Resources/ItemData.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "BuildableConveyor.generated.h"
 
 /**
@@ -39,4 +41,12 @@ private:
 
 	float ConveyorLength;
 	void MoveItems(float DeltaSeconds);
+
+	UPROPERTY() TMap<const UItemData*, UInstancedStaticMeshComponent*> ItemISMs;
+	TMap<const UItemData*, TArray<int32>> FreeIndices;
+
+	UInstancedStaticMeshComponent* GetISM(const UItemData* Item);
+	int32 AcquireInstance(const FConveyorItem& Item, const FTransform& T);
+	void ReleaseInstance(const UItemData* Item, int32 Idx);
+	FTransform GetItemTransform(float Distance) const;
 };

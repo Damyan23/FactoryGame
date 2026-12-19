@@ -21,44 +21,26 @@ void ABuildableMachine::BeginPlay()
 
 bool ABuildableMachine::TryOutputItem(FConveyorItem& OutItem, const UOutputPort* Port)
 {
-	UE_LOG(LogTemp, Warning, TEXT("[%s] TryOutputItem called, Port=%s"),
-		*GetName(), Port ? *Port->GetName() : TEXT("NULL"));
-
 	if (!Port || !Inventory)
-	{
-		UE_LOG(LogTemp, Error, TEXT("[%s] Bail: Port or Inventory is null"), *GetName());
 		return false;
-	}
 
-	const int32 SlotIndex = Inventory->GetSlotIndex(ESlotRole::Output, Port->OutputLane);
+	int32 SlotIndex = Inventory->GetSlotIndex(ESlotRole::Output, Port->OutputLane);
 	if (SlotIndex == INDEX_NONE)
-	{
-		UE_LOG(LogTemp, Error, TEXT("[%s] Bail: lane %d has no output slot (check slot roles in BP / OutputLane on port)"),
-			*GetName(), Port->OutputLane);
 		return false;
-	}
 
 	const FInventorySlot& Slot = Inventory->GetSlot(SlotIndex);
 	if (!Slot.Item)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("[%s] Bail: lane %d -> slot %d is empty (Count=%d)"),
-			*GetName(), Port->OutputLane, SlotIndex, Slot.Count);
 		return false;
-	}
 
 	const UItemData* Item = Slot.Item;
 	const int32 Leftover = Inventory->RemoveFromSlot(SlotIndex, 1);
-	if (Leftover == 0)
-	{
-		OutItem.ItemDataID = Item->GetPrimaryAssetId();
-		UE_LOG(LogTemp, Warning, TEXT("[%s] OK: gave %s from slot %d, %d left"),
-			*GetName(), *Item->GetName(), SlotIndex, Inventory->GetSlot(SlotIndex).Count);
-		return true;
-	}
+	if (Leftover != 0)
+		return false;
 
-	UE_LOG(LogTemp, Error, TEXT("[%s] Bail: RemoveFromSlot returned %d (slot %d had %d)"),
-		*GetName(), Leftover, SlotIndex, Slot.Count);
-	return false;
+	OutItem.ItemDataID = Item->GetPrimaryAssetId();
+	OutItem.ItemData = Item;
+	OutItem.Distance = 0.f;
+	return true;
 }
 
 void ABuildableMachine::HandleInventoryChanged()
