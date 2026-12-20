@@ -74,14 +74,14 @@ bool UInventoryComponent::TryPushOutput(const UItemData* Item, int32 Count)
 	return false;
 }
 
-void UInventoryComponent::ConsumeItem(const UItemData* Item)
+void UInventoryComponent::ConsumeItem(const UItemData* Item, int32 Count)
 {
 	int InputSlotIndex = FindSlotForInsert(Item);
 
 	if (InputSlotIndex == INDEX_NONE) return;
 
 	UE_LOG(LogTemp, Warning, TEXT("Does find a port"));
-	InventorySlots[InputSlotIndex].OutputItem(1);
+	InventorySlots[InputSlotIndex].OutputItem(Count);
 	OnInventoryChanged.Broadcast();
 }
 

@@ -21,7 +21,7 @@ public:
 	UPROPERTY(EditDefaultsOnly)
 	FName ItemName;
 
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UStaticMesh> ItemMesh;
 
 	UPROPERTY(EditDefaultsOnly)

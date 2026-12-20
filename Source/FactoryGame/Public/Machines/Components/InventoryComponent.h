@@ -66,8 +66,8 @@ public:
 	bool TryInput(const UItemData* Item, const int32 Count = 1);
 	bool StageOutput(const UItemData* Item, int32 Count = 1);
 	bool TryPushOutput(const UItemData* Item, int32 Count = 1);
+	void ConsumeItem(const UItemData* Item, int32 Count = 1);
 
-	void ConsumeItem(const UItemData* Item);
 	int GetItemCount(const UItemData* Item);
 	bool HasRoomFor(const UItemData* Item, ESlotRole SlotRole);
 

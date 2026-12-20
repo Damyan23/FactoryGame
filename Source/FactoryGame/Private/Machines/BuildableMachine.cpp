@@ -59,6 +59,7 @@ void ABuildableMachine::UpdateWorkingState(const EMachineState NewState)
 		case EMachineState::Working: StartWorking(); break;
 	}
 
+	OnMachineStateChanged(NewState);
 	CurrentState = NewState;
 }
 

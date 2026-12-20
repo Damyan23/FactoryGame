@@ -26,6 +26,9 @@ public:
 	UPROPERTY(EditAnywhere)
 	int Purity = 1;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<UTexture2D> ParticleTexture;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

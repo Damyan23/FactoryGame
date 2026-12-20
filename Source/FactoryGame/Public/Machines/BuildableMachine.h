@@ -29,6 +29,9 @@ public:
 	void HandleInventoryChanged();
 	void UpdateWorkingState(const EMachineState NewState);
 
+	UFUNCTION(BlueprintImplementableEvent)
+	void OnMachineStateChanged(EMachineState NewState);
+
 protected:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UInventoryComponent> Inventory;

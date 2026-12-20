@@ -5,31 +5,26 @@
 #include "CoreMinimal.h"
 #include "Machines/BuildableMachine.h"
 #include "Resources/RecipeData.h"
-#include "BuildableSmelter.generated.h"
+#include "BuildableProcessor.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class FACTORYGAME_API ABuildableSmelter : public ABuildableMachine
+class FACTORYGAME_API ABuildableProcessor : public ABuildableMachine
 {
 	GENERATED_BODY()
-	
+
 public:
 	UPROPERTY(EditDefaultsOnly)
-	TArray<TObjectPtr<URecipeData>> ProcessingRecipes;
-
+	TObjectPtr<URecipeData> ProcessingRecipe;
 
 	virtual bool TryImportItem(const FConveyorItem& Item) override;
 
 	virtual bool CanWork() const override;
-	
+
 	virtual void DoWorkCycle() override;
 private:
 	bool HasInputsFor(const URecipeData* Recipe) const;
 	bool HasRoomForOutputs(const URecipeData* Recipe) const;
-	URecipeData* FindRunnableRecipe() const;
-
-	UPROPERTY()
-	URecipeData* CurrentRecipe;
 };

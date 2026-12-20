@@ -23,7 +23,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UResourceInputPort> ResourceInputPort;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Miner")
@@ -32,8 +32,9 @@ protected:
 	virtual bool CanWork() const override;
 	virtual void DoWorkCycle() override;
 
-private:
-	UPROPERTY()
+	UPROPERTY(BlueprintReadOnly)
 	TObjectPtr<UItemData> CurrentResource;
+
+private:
 	int CurrentPurity;
 };
