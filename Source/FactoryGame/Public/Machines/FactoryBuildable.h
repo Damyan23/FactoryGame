@@ -22,7 +22,8 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UStaticMeshComponent> Mesh;
-	
+
+	TArray<FIntPoint> OccupiedCells;
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	// Called when the game starts or when spawned
@@ -41,8 +42,10 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+	void Demolish();
+
+protected:
+	virtual void OnDemolish();
 private:
 	void CollectPorts();
-
-
 };

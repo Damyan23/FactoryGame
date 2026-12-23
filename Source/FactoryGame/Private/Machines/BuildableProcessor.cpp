@@ -6,10 +6,10 @@
 
 bool ABuildableProcessor::TryImportItem(const FConveyorItem& Item)
 {
-	UE_LOG(LogTemp, Warning, TEXT("Goes into try import"));
-
 	if (Inventory->TryInput(Item.ItemData, 1))
 		return true;
+
+	UE_LOG(LogTemp, Warning, TEXT("Return false on try input in the processor"));
 
 	return false;
 }

@@ -11,6 +11,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "FactoryGame.h"
+#include "BuildSystem/DemolishComponent.h"
 
 AFactoryGameCharacter::AFactoryGameCharacter()
 {
@@ -19,15 +20,12 @@ AFactoryGameCharacter::AFactoryGameCharacter()
 		
 	// Don't rotate when the controller rotates. Let that just affect the camera.
 	bUseControllerRotationPitch = false;
-	bUseControllerRotationYaw = false;
+	// Body turns with the camera, left and right only
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationYaw = true;
 	bUseControllerRotationRoll = false;
 
-	// Configure character movement
-	GetCharacterMovement()->bOrientRotationToMovement = true;
-	GetCharacterMovement()->RotationRate = FRotator(0.0f, 500.0f, 0.0f);
-
-	// Note: For faster iteration times these variables, and many more, can be tweaked in the Character Blueprint
-	// instead of recompiling to adjust them
+	GetCharacterMovement()->bOrientRotationToMovement = false;
 	GetCharacterMovement()->JumpZVelocity = 500.f;
 	GetCharacterMovement()->AirControl = 0.35f;
 	GetCharacterMovement()->MaxWalkSpeed = 500.f;
@@ -35,16 +33,12 @@ AFactoryGameCharacter::AFactoryGameCharacter()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 
-	// Create a camera boom (pulls in towards the player if there is a collision)
-	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
-	CameraBoom->SetupAttachment(RootComponent);
-	CameraBoom->TargetArmLength = 400.0f;
-	CameraBoom->bUsePawnControlRotation = true;
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(GetCapsuleComponent());
+	Camera->SetRelativeLocation(FVector(0.f, 0.f, 64.f));
+	Camera->bUsePawnControlRotation = true;
 
-	// Create a follow camera
-	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
-	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
-	FollowCamera->bUsePawnControlRotation = false;
+	GetMesh()->SetOwnerNoSee(true);
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -52,6 +46,7 @@ AFactoryGameCharacter::AFactoryGameCharacter()
 	InteractionModeComponent = CreateDefaultSubobject<UInteractionModeComponent>("InteractionModeComponent");
 
 	BuildComponent = CreateDefaultSubobject<UBuildComponent>("BuildComponent");
+	DemolishComponent = CreateDefaultSubobject<UDemolishComponent>("DemolishComponent");
 }
 
 void AFactoryGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -70,7 +65,9 @@ void AFactoryGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInp
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFactoryGameCharacter::Look);
 
+		InteractionModeComponent->SetupInput(EnhancedInputComponent);
 		BuildComponent->SetupInput(EnhancedInputComponent);
+		DemolishComponent->SetupInput(EnhancedInputComponent);
 	}
 	else
 	{

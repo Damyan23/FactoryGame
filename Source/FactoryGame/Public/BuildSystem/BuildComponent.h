@@ -6,34 +6,22 @@
 #include "BuildPreview.h"
 #include "EnhancedInputComponent.h"
 #include "InputAction.h"
-#include "InputMappingContext.h"
-#include "InteractionMode.h"
 #include "InteractionModeComponent.h"
+#include "InteractionModeHandler.h"
 #include "Components/ActorComponent.h"
 #include "Grid/GridSubsystem.h"
 #include "Machines/Data/MachineData.h"
 #include "BuildComponent.generated.h"
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent), BlueprintType, Blueprintable)
-class FACTORYGAME_API UBuildComponent : public UActorComponent
+class FACTORYGAME_API UBuildComponent : public UInteractionModeHandler
 {
 	GENERATED_BODY()
 
 protected:
-	UPROPERTY(EditAnywhere, Category = "Input")
-	UInputMappingContext* BuildingMappingContext;
-
-	/** Build Select Input Action */
-	UPROPERTY(EditAnywhere, Category = "Input")
-	UInputAction* BuildSelectAction;
-
 	/** Build Rotate Input Action */
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* BuildRotateAction;
-
-	/** Build Deselect Input Action */
-	UPROPERTY(EditAnywhere, Category = "Input")
-	UInputAction* BuildDeselectAction;
 
 	/** Build Confirm Input Action */
 	UPROPERTY(EditAnywhere, Category = "Input")
@@ -42,28 +30,23 @@ protected:
 private:
 	FEnhancedInputActionValueBinding* BuildSelectActionBinding;
 
-public:	
-	// Sets default values for this component's properties
-	UBuildComponent();
-
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
 public:	
+	UBuildComponent();
+
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	void SetupInput(UEnhancedInputComponent* InputComponent);
+	virtual void SetupInput(UEnhancedInputComponent* InputComponent) override;
 
 	UPROPERTY(EditDefaultsOnly)
 	TArray<TSoftObjectPtr<UMachineData>> MachinesData;
-	
-	UFUNCTION()
-	void HandleModeChanged(EInteractionMode OldMode, EInteractionMode NewMode);
 
 	UFUNCTION(BlueprintCallable, Category = Character)
-	void OnSelectSlot(const FInputActionValue& Value);
+	void OnSelectSlot(const int32 Index);
 
 	UFUNCTION(BlueprintCallable, Category = Character)
 	void OnRotateBuilding(const FInputActionValue& Value);
@@ -74,22 +57,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Character)
 	void OnConfirmBuilding();
 
+protected:
+	virtual void ExitInteractionMode() override;
+
 private:
-	void EnterBuildingState();
-	void ExitBuildingState();
 	void SpawnBuildingPreview(TSubclassOf<AFactoryBuildable> MachineClass);
 	void UpdateMachinePreviewPosition();
-	FVector GetMousePosition() const;
-
-	UPROPERTY()
-	TObjectPtr<APlayerController> PlayerController;
-
-	UPROPERTY()
-	TObjectPtr<UInteractionModeComponent> InteractionModeComponent;
-
-	UPROPERTY()
-	TObjectPtr<UGridSubsystem> GridSubsystem;
-
 
 	UPROPERTY()
 	TObjectPtr<ABuildPreview> CurrentMachinePreview;

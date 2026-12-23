@@ -91,6 +91,8 @@ bool UGridSubsystem::OccupyWithMachine(const FIntPoint& AnchorCellPosition, EGri
 		OccupiedCells.Add(Point, Machine);
 	}
 
+	Machine->OccupiedCells = FootprintCells;
+
 	return true;
 }
 
@@ -103,8 +105,11 @@ bool UGridSubsystem::OccupyWithOreNode(const FIntPoint& AnchorCellPosition, EGri
 	return true;
 }
 
-void UGridSubsystem::Free(FIntPoint GridPosition)
+void UGridSubsystem::Free(const TArray<FIntPoint>& MachineFootprintCells)
 {
-
+	for (const FIntPoint& Cell : MachineFootprintCells)
+	{
+		OccupiedCells.Remove(Cell);
+	}
 }
 

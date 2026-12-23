@@ -3,6 +3,8 @@
 
 #include "BuildSystem/BuildPreview.h"
 
+#include "Components/ArrowComponent.h"
+
 // Sets default values
 ABuildPreview::ABuildPreview()
 {
@@ -13,6 +15,11 @@ ABuildPreview::ABuildPreview()
 	Mesh->SetCollisionEnabled(ECollisionEnabled::Type::NoCollision);
 
 	Mesh->CastShadow = 0;
+
+	Arrow = CreateDefaultSubobject<UArrowComponent>("Arrow");
+	Arrow->SetupAttachment(Mesh);
+	Arrow->SetHiddenInGame(false);
+	Arrow->ArrowSize = 1.5f;
 }
 
 
@@ -37,6 +44,7 @@ void ABuildPreview::ResetPreviewMesh()
 	Mesh->SetStaticMesh(nullptr);
 	Mesh->EmptyOverrideMaterials();
 	PreviewMaterials.Reset();
+	SetActorRotation(FRotator::ZeroRotator);
 }
 
 void ABuildPreview::SetPreviewValid()

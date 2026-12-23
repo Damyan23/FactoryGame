@@ -19,16 +19,16 @@ public:
 
 	TWeakObjectPtr<UFactoryPortComponent> GetConnectedPort() const { return ConnectedPort; } 
 
+	UFUNCTION()
+	void Connect(UFactoryPortComponent* Other);
+	void Disconnect();
+
 protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Ports")
 	TWeakObjectPtr<UFactoryPortComponent> ConnectedPort;
 
 
 	void TryAutoConnect();
-
-	UFUNCTION()
-	void Connect(UFactoryPortComponent* Other);
-	void Disconnect();
 
 	virtual bool CanConnectTo(const UFactoryPortComponent* Other) const;
 

@@ -16,8 +16,21 @@ void UInteractionModeComponent::SetupInput(UEnhancedInputComponent* InputCompone
 {
 	if (InputComponent)
 	{
+		InputComponent->BindAction(BuildSelectAction, ETriggerEvent::Started, this, &UInteractionModeComponent::SlotSelected);
+		InputComponent->BindAction(DemolishEnterAction, ETriggerEvent::Started, this, &UInteractionModeComponent::OnDemolishMode);
 		InputComponent->BindAction(StateExitAction, ETriggerEvent::Started, this, &UInteractionModeComponent::ResetToDefaultState);
 	}
+}
+
+void UInteractionModeComponent::SlotSelected(const FInputActionValue& Value)
+{
+	SetMode(EInteractionMode::Build);
+	OnSlotSelected.Broadcast(FMath::RoundToInt(Value.Get<float>()) - 1);
+}
+
+void UInteractionModeComponent::OnDemolishMode()
+{
+	SetMode(EInteractionMode::Demolish);
 }
 
 void UInteractionModeComponent::SetMode(const EInteractionMode NewMode)
@@ -29,27 +42,8 @@ void UInteractionModeComponent::SetMode(const EInteractionMode NewMode)
 	OnModeChanged.Broadcast(OldMode, NewMode);
 }
 
-
 void UInteractionModeComponent::ResetToDefaultState()
 {
 	SetMode(EInteractionMode::Default);
-}
-
-// Called when the game starts
-void UInteractionModeComponent::BeginPlay()
-{
-	Super::BeginPlay();
-
-	// ...
-	
-}
-
-
-// Called every frame
-void UInteractionModeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
 }
 

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "BuildSystem/BuildComponent.h"
+#include "BuildSystem/DemolishComponent.h"
 #include "BuildSystem/InteractionModeComponent.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
@@ -31,7 +32,7 @@ class AFactoryGameCharacter : public ACharacter
 
 	/** Follow camera */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
-	UCameraComponent* FollowCamera;
+	UCameraComponent* Camera;
 	
 protected:
 	/** Jump Input Action */
@@ -91,7 +92,7 @@ public:
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 
 	/** Returns FollowCamera subobject **/
-	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return Camera; }
 
 	FORCEINLINE class UInteractionModeComponent* GetInteractionModeComponent() const { return InteractionModeComponent; }
 
@@ -101,5 +102,8 @@ private:
 
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UBuildComponent> BuildComponent;
+
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UDemolishComponent> DemolishComponent;
 };
 

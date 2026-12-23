@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Components/ArrowComponent.h"
 #include "GameFramework/Actor.h"
 #include "BuildPreview.generated.h"
 
@@ -14,6 +15,9 @@ class FACTORYGAME_API ABuildPreview : public AActor
 public:	
 	// Sets default values for this actor's properties
 	ABuildPreview();
+
+	UPROPERTY(Transient)
+	TObjectPtr<UArrowComponent> Arrow;
 
 public:	
 	void SetPreviewMesh(UStaticMesh* PreviewMesh, const FTransform& RelativeTransform);
@@ -27,4 +31,6 @@ private:
 
 	UPROPERTY()
 	TArray<UMaterialInstanceDynamic*> PreviewMaterials;
+
+
 };

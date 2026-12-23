@@ -9,15 +9,10 @@
 #include "Grid/GridSubsystem.h"
 
 class UEnhancedInputLocalPlayerSubsystem;
-// Sets default values for this component's properties
+
 UBuildComponent::UBuildComponent()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = true;
-	PrimaryComponentTick.bStartWithTickEnabled = false;
-
-	// ...
+	HandledMode = EInteractionMode::Build;
 }
 
 
@@ -26,19 +21,14 @@ void UBuildComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	PlayerController = Cast<APlayerController>(Cast<APawn>(GetOwner())->GetController());	
-	PlayerController->bShowMouseCursor = true;
-
-	InteractionModeComponent = GetOwner()->FindComponentByClass<UInteractionModeComponent>();
-	InteractionModeComponent->OnModeChanged.AddDynamic(this, &UBuildComponent::HandleModeChanged);
-
-	GridSubsystem = GetWorld()->GetSubsystem<UGridSubsystem>();
+	InteractionModeComponent->OnSlotSelected.AddDynamic(this, &UBuildComponent::OnSelectSlot);
 
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	CurrentMachinePreview = GetWorld()->SpawnActor<ABuildPreview>(ABuildPreview::StaticClass(), FVector::Zero(), FRotator::ZeroRotator, SpawnParameters);
 	CurrentMachinePreview->SetActorHiddenInGame(true);
 }
+
 
 
 // Called every frame
@@ -51,47 +41,32 @@ void UBuildComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActor
 
 void UBuildComponent::SetupInput(UEnhancedInputComponent* InputComponent)
 {
+	Super::SetupInput(InputComponent);
+
 	if (InputComponent)
 	{
-		InputComponent->BindAction(BuildSelectAction, ETriggerEvent::Started, this, &UBuildComponent::OnSelectSlot);
 		InputComponent->BindAction(BuildRotateAction, ETriggerEvent::Started, this, &UBuildComponent::OnRotateBuilding);
 		InputComponent->BindAction(BuildConfirmAction, ETriggerEvent::Started, this, &UBuildComponent::OnConfirmBuilding);
 	}
 }
 
-
-void UBuildComponent::HandleModeChanged(EInteractionMode OldMode, EInteractionMode NewMode)
+void UBuildComponent::OnSelectSlot(const int32 Index)
 {
-	if (OldMode == EInteractionMode::Build)
-		ExitBuildingState();
-	else if (NewMode == EInteractionMode::Build)
-		EnterBuildingState();
-}
-
-void UBuildComponent::OnSelectSlot(const FInputActionValue& Value)
-{
-	const int32 Index = FMath::RoundToInt(Value.Get<float>()) - 1;
 	if (!MachinesData.IsValidIndex(Index)) return;
 
 	CurrentMachineDataAsset = Cast<UMachineData>(MachinesData[Index].LoadSynchronous());
 	if (!IsValid(CurrentMachineDataAsset)) return;
 
-	InteractionModeComponent->SetMode(EInteractionMode::Build);
-
 	SpawnBuildingPreview(CurrentMachineDataAsset->BuildingClass.LoadSynchronous());
 }
 
-void UBuildComponent::EnterBuildingState()
-{
-	SetComponentTickEnabled(true);
-
-	ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())->AddMappingContext(BuildingMappingContext, 1);
-}
 
 void UBuildComponent::SpawnBuildingPreview(TSubclassOf<AFactoryBuildable> MachineClass)
 {
 	if (!MachineClass || !PlayerController ||
 		!GridSubsystem) return;
+
+	CurrentDirection = EGridDirection::North;
 
 	UStaticMeshComponent* MachineMesh = Cast<UStaticMeshComponent>(MachineClass->GetDefaultObject<AFactoryBuildable>()->GetComponentByClass(UStaticMeshComponent::StaticClass()));
 
@@ -129,9 +104,14 @@ void UBuildComponent::OnConfirmBuilding()
 		SpawnLocation, SpawnRotation, SpawnParameters);
 
 	if (!GridSubsystem->OccupyWithMachine(CellPosition, CurrentDirection, CurrentMachineDataAsset->Size, MachineToBuild)) return;
-
-	CurrentDirection = EGridDirection::North;
 }
+
+void UBuildComponent::ExitInteractionMode()
+{
+	Super::ExitInteractionMode();
+	OnDeselectBuilding();
+}
+
 
 void UBuildComponent::UpdateMachinePreviewPosition()
 {
@@ -151,29 +131,11 @@ void UBuildComponent::UpdateMachinePreviewPosition()
 		CurrentMachinePreview->SetPreviewValid();
 }
 
-void UBuildComponent::ExitBuildingState()
-{
-	SetComponentTickEnabled(false);
-
-	ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())->RemoveMappingContext(BuildingMappingContext);
-	OnDeselectBuilding();
-}
-
 void UBuildComponent::OnDeselectBuilding()
 {
 	CurrentMachinePreview->ResetPreviewMesh();
 	CurrentMachinePreview->SetActorHiddenInGame(true);
+	CurrentDirection = EGridDirection::North;
 	CurrentMachineDataAsset = nullptr;
-}
-
-
-FVector UBuildComponent::GetMousePosition() const
-{
-	ECollisionChannel CollisionChannel = ECC_BuildSurface;
-	FHitResult HitResult;
-
-	if (!PlayerController->GetHitResultUnderCursor(CollisionChannel, false, HitResult)) return FVector::ZeroVector;
-
-	return HitResult.Location;
 }
 

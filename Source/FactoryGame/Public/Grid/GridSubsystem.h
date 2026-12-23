@@ -42,7 +42,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	bool OccupyWithOreNode(const FIntPoint& AnchorCellPosition, EGridDirection Direction, const FIntPoint& Size, AResourceNode* OreNode);
 	UFUNCTION(BlueprintCallable)
-	void Free(FIntPoint GridPosition);
+	void Free(const TArray<FIntPoint>& MachineFootprintCells);
 	
 
 protected:

@@ -17,8 +17,8 @@ struct FInventorySlot
 	
 	UPROPERTY(EditDefaultsOnly) ESlotRole Role;
 	UPROPERTY(EditDefaultsOnly) EItemType ItemTypeFilter;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<const UItemData> Item;
-	UPROPERTY(VisibleAnywhere) int32 Count;
+	UPROPERTY(EditAnywhere) TObjectPtr<const UItemData> Item;
+	UPROPERTY(EditAnywhere) int32 Count;
 	UPROPERTY(EditDefaultsOnly, meta = (ClampMin = 1)) int32 Capacity;
 
 	int32 AddItem(const UItemData* ItemToAdd, const int32 Amount)

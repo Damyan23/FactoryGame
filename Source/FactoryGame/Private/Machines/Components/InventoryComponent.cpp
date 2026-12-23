@@ -35,6 +35,9 @@ bool UInventoryComponent::TryInput(const UItemData* Item, const int32 Count)
 {
 	int InputSlotIndex = FindSlotForInsert(Item);
 
+	UE_LOG(LogTemp, Warning, TEXT("Machine name is %s"), *GetName());
+	UE_LOG(LogTemp, Warning, TEXT("Inventory has %i number of slots"), InventorySlots.Num());
+
 	if (InputSlotIndex != INDEX_NONE)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Does find a port"));
@@ -159,12 +162,16 @@ int32 UInventoryComponent::FindSlotForInsert(const UItemData* Item) const
 {
 	if (!IsValid(Item)) return INDEX_NONE;
 
+	UE_LOG(LogTemp, Warning, TEXT("ok so the item is valid"));
+
 	int32 FirstEmptySlot = INDEX_NONE;
 	for (int32 i = 0; i < InventorySlots.Num(); i++)
 	{
 		const FInventorySlot& Slot = InventorySlots[i];
 		if (Slot.Role == ESlotRole::Output) continue;
 		if (Slot.ItemTypeFilter != Item->ItemType) continue;
+
+		UE_LOG(LogTemp, Warning, TEXT("Finds slots with the same item type"));
 
 		if (!IsValid(Slot.Item) && FirstEmptySlot == INDEX_NONE)
 		{

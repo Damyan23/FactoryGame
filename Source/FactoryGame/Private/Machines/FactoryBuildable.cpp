@@ -3,6 +3,7 @@
 
 #include "Machines/FactoryBuildable.h"
 
+#include "Grid/GridSubsystem.h"
 #include "Machines/FactoryPortComponent.h"
 
 // Sets default values
@@ -34,6 +35,25 @@ void AFactoryBuildable::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+}
+
+void AFactoryBuildable::Demolish()
+{
+	OnDemolish();
+
+	if (UGridSubsystem* Grid = GetWorld()->GetSubsystem<UGridSubsystem>())
+		Grid->Free(OccupiedCells);
+
+	Destroy();
+}
+
+void AFactoryBuildable::OnDemolish()
+{
+	for (UInputPort* Port : InputPorts)
+		Port->Disconnect();
+
+	for (UOutputPort* Port : OutputPorts)
+		Port->Disconnect();
 }
 
 void AFactoryBuildable::CollectPorts()
