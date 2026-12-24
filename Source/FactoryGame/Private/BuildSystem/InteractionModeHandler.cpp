@@ -24,7 +24,6 @@ void UInteractionModeHandler::BeginPlay()
 	Super::BeginPlay();
 
 	PlayerController = Cast<APlayerController>(Cast<APawn>(GetOwner())->GetController());
-	PlayerController->bShowMouseCursor = true;
 
 	GridSubsystem = GetWorld()->GetSubsystem<UGridSubsystem>();
 

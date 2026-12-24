@@ -38,14 +38,26 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	TArray<TObjectPtr<UOutputPort>> OutputPorts;
 
+
+	UPROPERTY(EditDefaultsOnly)
+	float DissolveTime = 1.5f;
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+	void SetTargeted(bool bTargeted);
+
 	void Demolish();
 
 protected:
-	virtual void OnDemolish();
+	virtual void FinishDemolish();
+
 private:
 	void CollectPorts();
+
+	void SetMaterialScalar(FName Parameter, float Value);
+	void UpdateDissolve(float DeltaTime);
+
+	bool bIsDemolishing = false;
+	float DissolveProgress = 0;
 };

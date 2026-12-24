@@ -50,8 +50,20 @@ void UDemolishComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 	AFactoryBuildable* NewTarget = GetTargetedBuildable();
-	if (NewTarget != CurrentTarget)
+
+	// If new target is null than we are not looking at any building, including the current one
+	if (!IsValid(NewTarget) && IsValid(CurrentTarget))
 	{
+		CurrentTarget->SetTargeted(false);
+		CurrentTarget = nullptr;
+	}
+		
+
+	if (IsValid(NewTarget) && NewTarget != CurrentTarget)
+	{
+		if (IsValid(CurrentTarget))
+			CurrentTarget->SetTargeted(false);
+		NewTarget->SetTargeted(true);
 		CurrentTarget = NewTarget;
 		HoldTime = 0.f;
 	}

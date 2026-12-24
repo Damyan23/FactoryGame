@@ -35,25 +35,57 @@ void AFactoryBuildable::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (bIsDemolishing) UpdateDissolve(DeltaTime);
+}
+
+void AFactoryBuildable::SetMaterialScalar(FName Parameter, float Value)
+{
+	TArray<UMeshComponent*> Meshes;
+	GetComponents<UMeshComponent>(Meshes);
+
+	for (UMeshComponent* MeshComponent : Meshes)
+	{
+		MeshComponent->SetScalarParameterValueOnMaterials(Parameter, Value);
+	}
+}
+
+void AFactoryBuildable::SetTargeted(bool bTargeted)
+{
+	SetMaterialScalar(TEXT("PreviewOpacity"), bTargeted ? 0.8f : 1.f);
+	SetMaterialScalar(TEXT("TintAmount"), bTargeted ? 1.f : 0.f);
 }
 
 void AFactoryBuildable::Demolish()
 {
-	OnDemolish();
-
-	if (UGridSubsystem* Grid = GetWorld()->GetSubsystem<UGridSubsystem>())
-		Grid->Free(OccupiedCells);
-
-	Destroy();
+	bIsDemolishing = true;
 }
 
-void AFactoryBuildable::OnDemolish()
+
+void AFactoryBuildable::UpdateDissolve(float DeltaTime)
 {
+	DissolveProgress = FMath::Min(DissolveProgress + DeltaTime / DissolveTime, 1.f);
+
+	SetMaterialScalar(TEXT("Dissolve"), DissolveProgress);
+
+	if (DissolveProgress >= 1.f)
+		FinishDemolish();
+}
+
+
+void AFactoryBuildable::FinishDemolish()
+{
+
 	for (UInputPort* Port : InputPorts)
 		Port->Disconnect();
 
 	for (UOutputPort* Port : OutputPorts)
 		Port->Disconnect();
+
+
+	if (UGridSubsystem* Grid = GetWorld()->GetSubsystem<UGridSubsystem>())
+		Grid->Free(OccupiedCells);
+
+	Destroy();
 }
 
 void AFactoryBuildable::CollectPorts()
@@ -77,7 +109,6 @@ void AFactoryBuildable::CollectPorts()
 		Port->OnGrabRequest.BindUObject(this, &AFactoryBuildable::TryOutputItem);
 	});
 }
-
 
 bool AFactoryBuildable::TryImportItem(const FConveyorItem& Item)
 {
