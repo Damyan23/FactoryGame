@@ -53,10 +53,10 @@ bool ABuildableProcessor::HasRoomForOutputs(const URecipeData* Recipe) const
 	for (int i = 0; i < Recipe->Outputs.Num(); i++)
 	{
 		FItemAmount Output = Recipe->Outputs[i];
-		if (Inventory->HasRoomFor(Output.ItemData, ESlotRole::Output))
-			return true;
+		if (!Inventory->HasRoomFor(Output.ItemData, ESlotRole::Output, Output.Amount))
+			return false;
 	}
 
-	return false;
+	return true;
 }
 

@@ -29,8 +29,6 @@ void UBuildComponent::BeginPlay()
 	CurrentMachinePreview->SetActorHiddenInGame(true);
 }
 
-
-
 // Called every frame
 void UBuildComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
@@ -66,7 +64,6 @@ void UBuildComponent::SpawnBuildingPreview(TSubclassOf<AFactoryBuildable> Machin
 	if (!MachineClass || !PlayerController ||
 		!GridSubsystem) return;
 
-	CurrentDirection = EGridDirection::North;
 
 	UStaticMeshComponent* MachineMesh = Cast<UStaticMeshComponent>(MachineClass->GetDefaultObject<AFactoryBuildable>()->GetComponentByClass(UStaticMeshComponent::StaticClass()));
 
@@ -89,8 +86,8 @@ void UBuildComponent::OnRotateBuilding(const FInputActionValue& Value)
 
 void UBuildComponent::OnConfirmBuilding()
 {
-	if (!IsValid(CurrentMachinePreview) || InteractionModeComponent->GetMode() != EInteractionMode::Build) return;
-
+	if (!IsValid(CurrentMachinePreview) || InteractionModeComponent->GetMode() != EInteractionMode::Build || !IsValid(CurrentMachineDataAsset)) return;
+	
 	FIntPoint CellPosition = GridSubsystem->WorldToCell(GetMousePosition());
 
 	if (!GridSubsystem->IsAreaFree(CellPosition, CurrentDirection, CurrentMachineDataAsset->Size)) return;

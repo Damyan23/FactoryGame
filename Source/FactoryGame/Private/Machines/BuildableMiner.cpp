@@ -36,7 +36,7 @@ bool ABuildableMiner::CanWork() const
 	TWeakObjectPtr<UResourcePort> ResourcePort = Cast<UResourcePort>(ResourceInputPort->GetConnectedPort());
 	if (!ResourcePort.IsValid()) return false;
 
-	return Inventory->HasRoomFor(ResourcePort->ResourceItem, ESlotRole::Storage);
+	return Inventory->HasRoomFor(ResourcePort->ResourceItem, ESlotRole::Output, CurrentPurity * AmountPerMineTick);
 }
 
 void ABuildableMiner::DoWorkCycle()

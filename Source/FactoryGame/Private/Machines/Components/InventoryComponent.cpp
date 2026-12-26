@@ -79,12 +79,10 @@ bool UInventoryComponent::TryPushOutput(const UItemData* Item, int32 Count)
 
 void UInventoryComponent::ConsumeItem(const UItemData* Item, int32 Count)
 {
-	int InputSlotIndex = FindSlotForInsert(Item);
+	FInventorySlot* InputSlot = GetSlot(Item, ESlotRole::Input);
+	if (!InputSlot) return;
 
-	if (InputSlotIndex == INDEX_NONE) return;
-
-	UE_LOG(LogTemp, Warning, TEXT("Does find a port"));
-	InventorySlots[InputSlotIndex].OutputItem(Count);
+	InputSlot->OutputItem(Count);
 	OnInventoryChanged.Broadcast();
 }
 
@@ -99,16 +97,15 @@ int UInventoryComponent::GetItemCount(const UItemData* Item)
 	return 0;
 }
 
-bool UInventoryComponent::HasRoomFor(const UItemData* Item, ESlotRole SlotRole)
+bool UInventoryComponent::HasRoomFor(const UItemData* Item, ESlotRole SlotRole, int32 Count)
 {
 	for (int i = 0; i < InventorySlots.Num(); i++)
 	{
-		// If slot is empty, that means that we can fill it in, so we can return true
-		if (!IsValid(InventorySlots[i].Item) && InventorySlots[i].Role == SlotRole) return true;
+		FInventorySlot& Slot = InventorySlots[i];
 
-		if (IsValid(InventorySlots[i].Item) && InventorySlots[i].Item != Item) continue;
-		
-		if (InventorySlots[i].Count < InventorySlots[i].Capacity) return true;
+		if (Slot.Role != SlotRole) continue;
+
+		return CanAccept(i, Item, Count);
 	}
 
 	return false;
@@ -129,13 +126,27 @@ const FInventorySlot& UInventoryComponent::GetSlot(int32 SlotIndex) const
 	return InventorySlots[SlotIndex];
 }
 
+FInventorySlot* UInventoryComponent::GetSlot(const UItemData* Item, ESlotRole Role)
+{
+	for (int i = 0; i < InventorySlots.Num(); i ++)
+	{
+		FInventorySlot& Slot = InventorySlots[i];
+		if (Slot.Role != Role || Slot.Item != Item)
+			continue;
+
+		return &Slot;
+	}
+
+	return nullptr;
+}
+
 
 bool UInventoryComponent::CanAccept(int32 SlotIndex, const UItemData* Item, int32 Count) const
 {
 	const FInventorySlot& Slot = GetSlot(SlotIndex);
-	if ((!Slot.Item || Slot.Item == Item) && Slot.Count + Count <= Slot.Capacity) return false;
+	if ((!Slot.Item || Slot.Item == Item) && Slot.Count + Count <= Slot.Capacity) return true;
 
-	return true;
+	return false;
 }
 
 int32 UInventoryComponent::AddToSlot(int32 SlotIndex, const UItemData* Item, int32 Count)
@@ -143,8 +154,9 @@ int32 UInventoryComponent::AddToSlot(int32 SlotIndex, const UItemData* Item, int
 	if (CanAccept(SlotIndex, Item, Count))
 	{
 		FInventorySlot& Slot = InventorySlots[SlotIndex];
+		int32 LeftoverItems = Slot.AddItem(Item, Count);
 		OnInventoryChanged.Broadcast();
-		return Slot.AddItem(Item, Count);
+		return LeftoverItems;
 	}
 
 	return Count;
@@ -153,8 +165,9 @@ int32 UInventoryComponent::AddToSlot(int32 SlotIndex, const UItemData* Item, int
 int32 UInventoryComponent::RemoveFromSlot(int32 SlotIndex, int32 Count)
 {
 	FInventorySlot& Slot = InventorySlots[SlotIndex];
+	int32 LeftoverItems = Slot.OutputItem(Count);
 	OnInventoryChanged.Broadcast();
-	return Slot.OutputItem(Count);
+	return LeftoverItems;
 }
 
 

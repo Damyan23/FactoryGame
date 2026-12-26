@@ -60,7 +60,7 @@ FVector UInteractionModeHandler::GetMousePosition() const
 
 	if (!PlayerController->GetHitResultUnderCursor(CollisionChannel, false, HitResult)) return FVector::ZeroVector;
 
-	return HitResult.Location;
+	return HitResult.Location;	
 }
 
 

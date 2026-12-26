@@ -68,7 +68,11 @@ void UDemolishComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 		HoldTime = 0.f;
 	}
 
-	if (!bIsHolding || !CurrentTarget) return;
+	if (!bIsHolding || !CurrentTarget)
+	{
+		HoldTime = 0.f;
+		return;
+	}
 
 	HoldTime += DeltaTime;
 	if (HoldTime >= DemolishHoldTime)

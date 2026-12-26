@@ -69,10 +69,11 @@ public:
 	void ConsumeItem(const UItemData* Item, int32 Count = 1);
 
 	int GetItemCount(const UItemData* Item);
-	bool HasRoomFor(const UItemData* Item, ESlotRole SlotRole);
+	bool HasRoomFor(const UItemData* Item, ESlotRole SlotRole, int32 Count = 1);
 
 	int32 GetSlotIndex(ESlotRole Role, int32 Lane) const;
 	const FInventorySlot& GetSlot(int32 SlotIndex) const;
+	FInventorySlot* GetSlot(const UItemData* Item, ESlotRole Role);
 
 	bool CanAccept(int32 SlotIndex, const UItemData* Item, int32 Count) const;
 	int32 AddToSlot(int32 SlotIndex, const UItemData* Item, int32 Count);

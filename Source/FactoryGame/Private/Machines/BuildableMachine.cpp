@@ -74,7 +74,8 @@ void ABuildableMachine::DoWorkCycle()
 
 void ABuildableMachine::OnWorkTick()
 {
-	DoWorkCycle();
+	if (CanWork()) DoWorkCycle();
+	else UpdateWorkingState(EMachineState::Idle);
 }
 
 void ABuildableMachine::StartWorking() const
